@@ -1,0 +1,33 @@
+[project]
+name = "fast-prompt-guard"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "brotli>=1.2.1",
+    "lingua-language-detector>=2.2.0",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
+    "pyarrow>=27.0.0",
+    "rapidfuzz>=4.0.1",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "tokenizers<1",
+    "torch>=2.16.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch" }
+
+[[tool.uv.index]]
+name = "pytorch"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+src = ["scripts", "."]

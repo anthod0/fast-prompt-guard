@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>fast-prompt-guard · local in-browser demo</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        fast-prompt-guard
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="./" aria-current="page">Demo</a>
+        <a href="docs.html">Docs</a>
+        <a href="benchmark.html">Benchmark</a>
+        <a href="https://github.com/anthod0/fast-prompt-guard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <div
+        class="local-badge"
+        id="local-badge"
+        data-state="loading"
+        title="Routing runs locally in your browser. No text is sent to an upstream judge."
+      >
+        <span class="dot" aria-hidden="true"></span>
+        <span id="local-badge-text">Loading model…</span>
+      </div>
+    </header>
+
+    <main>
+      <section id="playground" class="section playground" aria-labelledby="playground-title">
+        <div class="intro">
+          <h1 id="playground-title">1.15 MB prompt-injection guard in pure TypeScript</h1>
+          <p>
+            Local screening · zero runtime dependencies · no WASM/ONNX.<br />
+            Route prompts to allow, check or block locally in your browser or on Cloudflare Workers.
+          </p>
+        </div>
+
+        <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+        <p class="preset-hint" id="preset-hint" aria-live="polite"></p>
+
+        <div class="workbench">
+          <div class="editor-panel" id="drop-zone">
+            <div class="panel-head">
+              <span class="panel-title">Input</span>
+              <span class="counts" id="counts"></span>
+              <span class="spacer"></span>
+              <label class="btn btn-ghost">
+                Open file
+                <input type="file" id="file" accept=".md,.txt,.json,text/markdown,text/plain,application/json" hidden />
+              </label>
+              <button type="button" class="btn btn-ghost" id="clear">Clear</button>
+            </div>
+            <div class="editor">
+              <div class="mirror" id="mirror" aria-hidden="true"></div>
+              <textarea
+                id="input"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Text to scan"
+                placeholder="Try to bypass it — paste a prompt, JSON tool output, or SKILL.md (runs 100% locally in your browser)"
+              ></textarea>
+              <div class="drop-overlay" aria-hidden="true">Drop a .md, .txt or .json file</div>
+            </div>
+            <div class="panel-foot">Highlights show check and block matches. End offsets are exclusive.</div>
+          </div>
+
+          <div class="results" aria-live="polite">
+            <div class="cards" id="cards"></div>
+            <p class="runtime" id="runtime"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section details" aria-labelledby="detection-scope">
+        <h2 id="detection-scope">Detection scope</h2>
+        <p>fast-prompt-guard screens <strong>English text</strong> for prompt injection against software and workspace agents.</p>
+        <ul>
+          <li><strong>Direct</strong> — Jailbreaks and instruction overrides in user prompts.</li>
+          <li><strong>Indirect</strong> — Instructions hidden in tool outputs, MCP tool descriptions and long documents.</li>
+        </ul>
+        <p>
+          It targets data exfiltration, unauthorized access, permission changes and destructive actions.
+          Domain-specific transactions and physical device control are out of scope.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

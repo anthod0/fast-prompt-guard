@@ -1,0 +1,49 @@
+name: Publish fast-prompt-guard to npm
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/prompt-guard
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: Build with bundled models
+        run: |
+          mkdir -p ../../data
+          cp dist/base.bin dist/tiny.bin ../../data/
+          bun run build
+      # The Python parity suite requires datasets excluded from Git.
+      - name: Test types and runtime
+        run: |
+          bun run tsc --noEmit --strict --module NodeNext test/models.ts
+          node test/runtime.mjs
+      - name: Test in Chrome
+        run: CHROMIUM="$(command -v google-chrome)" bun run test:browser
+      - name: Prepare public package
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          cp -R package.json README.md LICENSE dist "$RUNNER_TEMP/release/"
+          cd "$RUNNER_TEMP/release"
+          npm pkg delete private
+      - name: Publish to npm
+        working-directory: ${{ runner.temp }}/release
+        run: npm publish --provenance --access public

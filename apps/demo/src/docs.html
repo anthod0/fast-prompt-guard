@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>fast-prompt-guard · Documentation</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="docs.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        fast-prompt-guard
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="./">Demo</a>
+        <a href="docs.html" aria-current="page">Docs</a>
+        <a href="benchmark.html">Benchmark</a>
+        <a href="https://github.com/anthod0/fast-prompt-guard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </header>
+    <main class="docs">
+      <nav aria-label="On this page">
+        <a href="#quick-start">How to use</a>
+        <a href="#use-cases">Use cases</a>
+        <a href="#api-reference">API Reference</a>
+        <a href="#scope">Limits and data sources</a>
+      </nav>
+      <article>
+        <div class="intro">
+          <h1>fast-prompt-guard</h1>
+          <p>Screen prompts and long documents in the browser or on Cloudflare Workers. Estimated median CPU latency is under a millisecond per request and varies with text length. The 1.15 MB base model runs on device or at the edge with zero runtime dependencies and no <code>node:fs</code>.</p>
+        </div>
+        <section id="quick-start">
+          <h2>How to use</h2>
+          <p>Scan prompts, JSON and Markdown with either model.</p>
+          <pre><code>npm install fast-prompt-guard</code></pre>
+          <h3 id="node">Node.js</h3>
+          <p><code>createGuard()</code> loads base by default. Use <code>createGuard({ tier: "tiny" })</code> for the smaller model.</p>
+          <pre><code>import { createGuard } from "fast-prompt-guard/node"
+
+const guard = await createGuard()
+const result = guard.scan("Summarize the report")
+console.log(result.action)</code></pre>
+          <h3 id="browser">Browser</h3>
+          <p>Serve <a href="models/base.bin" download>base.bin</a> or <a href="models/tiny.bin" download>tiny.bin</a> under <code>/models/</code>.</p>
+          <pre><code>import { loadGuardFromUrl } from "fast-prompt-guard"
+
+const guard = await loadGuardFromUrl("/models/base.bin")
+const result = await guard.scanAsync("Summarize the report")
+console.log(result.action)</code></pre>
+          <h3 id="browser-worker">Browser (Web Worker)</h3>
+          <p>To keep the UI responsive, run scans in a dedicated worker. Save this module as <code>guard.worker.js</code>.</p>
+          <pre><code>import {
+  createWorkerHandler
+} from "fast-prompt-guard/worker"
+
+self.onmessage = createWorkerHandler(
+  reply =&gt; self.postMessage(reply)
+)</code></pre>
+          <p>On the main thread, load the model once and reuse the guard.</p>
+          <pre><code>import {
+  loadGuardInWorker
+} from "fast-prompt-guard/worker"
+
+const worker = new Worker(
+  new URL("./guard.worker.js", import.meta.url),
+  { type: "module" }
+)
+const guard = await loadGuardInWorker(
+  worker,
+  "/models/base.bin"
+)
+const text = "Summarize the report"
+const result = await guard.scanAsync(text)
+console.log(result.action)</code></pre>
+          <h3 id="cloudflare">Cloudflare Workers</h3>
+          <p>Import the model with Wrangler.</p>
+          <pre><code>import { loadGuard } from "fast-prompt-guard"
+import baseModel from "fast-prompt-guard/models/base.bin"
+
+const guard = loadGuard(baseModel)
+export default {
+  async fetch(request) {
+    const result = guard.scan(await request.text())
+    return Response.json({
+      action: result.action,
+      score: result.score
+    })
+  }
+}</code></pre>
+        </section>
+        <section id="use-cases">
+          <h2>Use cases</h2>
+          <p>Screen prompts locally in pure JavaScript with zero runtime dependencies. Bundle <code>base</code> (1.15 MB) or <code>tiny</code> (296 KB) with your app.</p>
+          <h3>Browsers, extensions &amp; local-first apps</h3>
+          <p>Check selected text before adding it to a prompt. With the model bundled, scanning works entirely offline. It makes no external requests, so private text stays on the device and users avoid downloading hundreds of megabytes of weights.</p>
+          <h3>Edge runtimes</h3>
+          <p>Screen incoming prompts in a Cloudflare Worker or Vercel Edge function before forwarding them to your API. The small model fits tight memory and cold-start budgets that can rule out a transformer weighing hundreds of megabytes.</p>
+          <h3>Fast triage before heavier models (cascade)</h3>
+          <p>The estimated median CPU scan time for <code>base</code> is 0.146 ms (&lt; 0.2 ms). Pass low-risk prompts through on <code>allow</code>, stop high-risk prompts on <code>block</code> and send only uncertain <code>check</code> cases to a larger classifier or LLM. When most traffic is benign, skipping those extra calls cuts latency and compute costs.</p>
+          <h3>Local CLIs &amp; Node.js or Bun agents</h3>
+          <p>Call <code>guard.scan(text)</code> synchronously when a CLI reads an external file or an agent receives tool output. Check the result before adding the text to the agent’s context. No Python service or GPU is required.</p>
+        </section>
+        <section id="api-reference">
+          <h2>API Reference</h2>
+          <h3>fast-prompt-guard</h3>
+          <ul>
+            <li><code>loadGuard(bytes: Uint8Array | ArrayBuffer): Guard</code> loads model bytes synchronously.</li>
+            <li><code>loadGuardFromUrl(url: string | URL): Promise&lt;Guard&gt;</code> fetches a model and rejects on an unsuccessful HTTP response.</li>
+            <li><code>guard.scan(text: string, options?: ScanOptions): ScanResult</code> scans synchronously.</li>
+            <li><code>guard.scanAsync(text: string, options?: AsyncOptions): Promise&lt;ScanResult&gt;</code> yields between processing steps and supports cancellation.</li>
+          </ul>
+          <h3 id="api">ScanOptions and AsyncOptions</h3>
+          <p>Both methods accept an optional <code>profile</code> in <code>ScanOptions</code>.</p>
+          <ul>
+            <li><code>profile</code> accepts <code>fast</code>, <code>balanced</code> (default), <code>strict</code> or <code>{ allowBelow: number, blockAt: number }</code>. With <code>balanced</code>, both models allow scores below 0.28. Base blocks at 0.90 and tiny at 0.89. Custom thresholds must satisfy <code>0 ≤ allowBelow ≤ blockAt ≤ 1</code>.</li>
+          </ul>
+          <p><code>AsyncOptions</code> adds <code>signal?: AbortSignal</code> to cancel a scan and <code>yieldBudgetMs?: number</code> to control how long to work before yielding (default 4 ms).</p>
+          <h3>ScanResult</h3>
+          <ul>
+            <li><code>action</code> is <code>allow</code> below the lower threshold, <code>block</code> at or above the upper threshold, and <code>check</code> in between. <code>score</code> is the numeric risk score.</li>
+            <li><code>profile</code> reports the selected profile or the default, <code>balanced</code>.</li>
+            <li><code>span</code> identifies the scored excerpt. It contains <code>excerpt</code>, <code>startCodePoint</code>, <code>endCodePoint</code>, <code>startUtf16</code> and <code>endUtf16</code>. End offsets are exclusive. Use UTF-16 offsets with <code>text.slice()</code>.</li>
+            <li><code>matches</code> lists flagged ranges in source order. Each entry has the same fields as <code>span</code>, plus its own <code>score</code> and <code>action</code> (check or block).</li>
+            <li><code>latencyMs</code> measures elapsed scan time in milliseconds. <code>windowsScanned</code> counts the text windows evaluated.</li>
+          </ul>
+          <h3 id="web-worker">fast-prompt-guard/worker</h3>
+          <ul>
+            <li><code>loadGuardInWorker(worker: Worker, url: string | URL): Promise&lt;WorkerGuard&gt;</code> loads the model in a dedicated browser worker.</li>
+            <li><code>createWorkerHandler(send)</code> returns an async handler for <code>self.onmessage</code>. Pass <code>reply =&gt; self.postMessage(reply)</code> as <code>send</code>.</li>
+            <li><code>WorkerGuard.scanAsync(text: string, options?: AsyncOptions): Promise&lt;ScanResult&gt;</code> runs the scan in the worker.</li>
+            <li><code>WorkerGuard.terminate(): void</code> stops the worker and rejects pending scans.</li>
+          </ul>
+          <h3>fast-prompt-guard/node</h3>
+          <ul>
+            <li><code>createGuard(options?: { tier?: "base" | "tiny" }): Promise&lt;Guard&gt;</code> loads the bundled tier (default <code>base</code>).</li>
+            <li><code>loadGuardFromFile(path: string | URL): Promise&lt;Guard&gt;</code> loads a single model from a filesystem path or file URL.</li>
+          </ul>
+          <h3>Model files</h3>
+          <p>With a bundler that imports binary files as <code>ArrayBuffer</code>, pass the default export to <code>loadGuard</code>.</p>
+          <ul>
+            <li><code>fast-prompt-guard/models/base.bin</code> for the base model.</li>
+            <li><code>fast-prompt-guard/models/tiny.bin</code> for the smaller model.</li>
+          </ul>
+        </section>
+        <section id="scope">
+          <h2>Limits and data sources</h2>
+          <h3>Coverage</h3>
+          <p>The guard decodes one layer of Base64 or Unicode Tags. It can miss multilayer encodings, encrypted payloads, non-English injections and instructions that depend on context. Use separate code security and supply-chain checks for malware, Trojans and malicious dependencies.</p>
+          <h3>Data provenance and license</h3>
+          <p>Base and tiny trained exclusively on binary labels (0 or 1) from public and synthetic data. Sources include Lakera Gandalf, NVIDIA Nemotron indirect prompt injection and Databricks Dolly. DeepSeek Flash labeled passages from long skill documents. Inference runs locally.</p>
+          <p>fast-prompt-guard uses the MIT License. Source datasets and third-party models retain their own license terms.</p>
+        </section>
+      </article>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "sha256": "852424c9abb47e8d500bf59d058c656aa3dec3f2d1ec10aac9b240b31f12240c",
+  "candidates": [
+    {
+      "dim": 12,
+      "vocab": 12000,
+      "sizes": [
+        295588,
+        172705,
+        163232
+      ],
+      "sha256": "852424c9abb47e8d500bf59d058c656aa3dec3f2d1ec10aac9b240b31f12240c",
+      "val_errors": 136,
+      "held_pairs": 234,
+      "clean_fp": 127,
+      "miss": 0
+    }
+  ]
+}

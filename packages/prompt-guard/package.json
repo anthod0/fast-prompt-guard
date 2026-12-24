@@ -1,0 +1,52 @@
+{
+  "name": "fast-prompt-guard",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc && node build.mjs",
+    "test": "tsc --noEmit --strict --module NodeNext test/models.ts && node test/runtime.mjs && node test/parity.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./dist/index.js",
+    "./node": "./dist/node.js",
+    "./worker": "./dist/worker.js",
+    "./models/base.bin": {
+      "types": "./dist/model.d.ts",
+      "default": "./dist/base.bin"
+    },
+    "./models/tiny.bin": {
+      "types": "./dist/model.d.ts",
+      "default": "./dist/tiny.bin"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "5"
+  },
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "description": "Screen prompts for injection and route them to allow, check, or block in browsers, Node.js, and Cloudflare Workers.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anthod0/fast-prompt-guard.git",
+    "directory": "packages/prompt-guard"
+  },
+  "homepage": "https://guard.anthod.com/",
+  "bugs": {
+    "url": "https://github.com/anthod0/fast-prompt-guard/issues"
+  },
+  "keywords": [
+    "prompt-injection",
+    "jailbreak-detection",
+    "llm-security",
+    "typescript",
+    "browser",
+    "cloudflare-workers"
+  ]
+}

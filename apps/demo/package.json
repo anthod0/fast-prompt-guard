@@ -1,0 +1,16 @@
+{
+  "name": "fast-prompt-guard-demo",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "bun build.ts",
+    "serve": "bun serve.ts",
+    "dev": "bun build.ts && bun serve.ts",
+    "check": "tsc -p .",
+    "test": "bun build.ts && node test/e2e.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "typescript": "5"
+  }
+}

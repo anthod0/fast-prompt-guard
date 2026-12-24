@@ -1,0 +1,7 @@
+**
+!packages/prompt-guard/dist/**
+!data/base.bin
+!data/tiny.bin
+!benchmarks/*.py
+!benchmarks/*.mjs
+!benchmarks/Dockerfile

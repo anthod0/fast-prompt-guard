@@ -1,0 +1,27 @@
+.venv/
+node_modules/
+data/
+__pycache__/
+.ruff_cache/
+*.onnx
+*.safetensors
+*.bin
+*.joblib
+
+skills-sh-eval/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.gcloud/
+application_default_credentials.json
+*service-account*.json
+gcp-credentials*.json
+
+/.local-archive/
+/docs/charts/
