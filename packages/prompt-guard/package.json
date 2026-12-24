@@ -7,7 +7,6 @@
     "test:browser": "node test/browser.mjs"
   },
   "type": "module",
-  "private": true,
   "exports": {
     ".": "./dist/index.js",
     "./node": "./dist/node.js",
@@ -48,5 +47,8 @@
     "typescript",
     "browser",
     "cloudflare-workers"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

@@ -38,12 +38,5 @@ jobs:
           node test/runtime.mjs
       - name: Test in Chrome
         run: CHROMIUM="$(command -v google-chrome)" bun run test:browser
-      - name: Prepare public package
-        run: |
-          mkdir "$RUNNER_TEMP/release"
-          cp -R package.json README.md LICENSE dist "$RUNNER_TEMP/release/"
-          cd "$RUNNER_TEMP/release"
-          npm pkg delete private
       - name: Publish to npm
-        working-directory: ${{ runner.temp }}/release
         run: npm publish --provenance --access public
