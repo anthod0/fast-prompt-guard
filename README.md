@@ -1,10 +1,12 @@
 # fast-prompt-guard
 
-[Demo](https://guard.anthod.com/) · [Docs](https://guard.anthod.com/docs) · [Benchmarks](docs/benchmark-public-2026.md)
+**[Try the live demo →](https://guard.anthod.com/)**
 
 Screen prompts and documents for injection in browsers, edge workers and Node.js with pure TypeScript and zero runtime dependencies. The **1.15 MB** `base` model scored **0.8763 macro ROC-AUC** across three public attack benchmarks, with an estimated **0.146 ms** median CPU latency per request. The **296 KB** `tiny` model scored **0.8761**.
 
 ![Macro ROC-AUC across the three attack benchmarks versus median CPU latency](./docs/benchmark-pareto.png)
+
+[Benchmarks](docs/benchmark-public-2026.md)
 
 ## Detection scope
 
@@ -20,6 +22,8 @@ It targets data exfiltration, unauthorized access, permission changes and destru
 ```sh
 npm install fast-prompt-guard
 ```
+
+[Docs](https://guard.anthod.com/docs)
 
 ### Browser
 
