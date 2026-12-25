@@ -75,4 +75,4 @@ bun install --frozen-lockfile
 bun run build
 ```
 
-[MIT License](./LICENSE)
+[MIT License](./LICENSE) · [LINUX DO Community](https://linux.do)
