@@ -1,4 +1,4 @@
-"""Render the Pareto chart with Red Hat Text and Source Code Pro installed."""
+"""Render the Pareto chart with Red Hat Text installed."""
 
 # /// script
 # dependencies = ["pillow==13.0.0", "fonttools", "numpy", "scikit-learn"]
@@ -10,17 +10,15 @@ from chart_drawing import Chart, S
 from metrics import comparison, load
 from PIL import ImageFont
 
-d = Chart(636, "Macro ROC-AUC by median CPU latency and model size")
-ink, mut, blue, grid = "#111932", "#556076", "#3042CF", "#DFE3EB"
+d = Chart(1200, "Macro ROC-AUC by median CPU latency and model size")
+ink, mut, blue, grid = "#111932", "#303C53", "#3042CF", "#DFE3EB"
 boxes = []
 
 
-def t(x, y, s, z=18, w="Medium", c=ink, a="lm", mono=False):
-    f = ImageFont.truetype(
-        ("SourceCodePro-" if mono else "RedHatText-") + w + ".otf", round(z * S)
-    )
+def t(x, y, s, z, c=ink, a="lm"):
+    f = ImageFont.truetype("RedHatText-Bold.otf", round(z * S))
     xy = (x * S, y * S)
-    left, u, r, b = d.textbbox(xy, s, font=f, anchor=a)
+    left, u, r, b = d.textbbox(xy, s, font=f, anchor=a, stroke_width=3 * S)
     assert 0 < left < r < d.image.width and 0 < u < b < d.image.height, s
     for L, U, R, B, name in boxes:
         assert left >= R or L >= r or u >= B or U >= b, (name, s)
@@ -52,39 +50,39 @@ def dot(x, y, r, c):
 
 
 def X(ms):
-    return 132 + 1360 * log10(ms * 10) / log10(5000)
+    return 154 + 1340 * log10(ms * 10) / log10(5000)
 
 
 def Y(v):
-    return 67 + (1 - v) * 1880
+    return 160 + (1 - v) * 3480
 
 
 for i in range(75, 101, 5):
     y = Y(i / 100)
-    line(132, y, 1492, y, grid, 1.2, 10)
-    t(110, y, f"{i / 100:.2f}", 18, "Medium", mut, "rm", True)
+    line(154, y, 1494, y, grid, 2, 14)
+    t(128, y, f"{i / 100:.2f}", 40, mut, "rm")
 for ms in [0.1, 1, 10, 100, 500]:
     x = X(ms)
-    line(x, 67, x, 537, grid, 1, 10)
-    t(x, 565, f"{ms} ms", 18, "Medium", mut, "mm", True)
-t(64, 32, "Macro ROC-AUC", 20, "Bold")
-line(1010, 32, 1070, 32, blue, 2.4, 15)
-t(1082, 32, "Pareto frontier", 17, "SemiBold", mut)
+    line(x, 160, x, 1030, grid, 2, 14)
+    t(x, 1082, f"{ms} ms", 40, mut, "mm")
+t(42, 64, "Macro ROC-AUC", 58)
+line(584, 64, 676, 64, blue, 5, 25)
+t(694, 64, "Pareto frontier", 39)
 for i in range(3):
-    dot(1246 + i * 21, 32, 4 + i * 3, "#9EA6B5")
-t(1308, 32, "Model size (log scale)", 17, "SemiBold", mut)
-line(132, 603, 102, 603, blue, 2)
-for v in [-7, 7]:
-    line(102, 603, 111, 603 + v, blue, 2)
-t(143, 603, "Faster", 20, "Bold", blue)
-t(812, 603, "CPU p50 latency per request (log scale)", 21, "Bold", ink, "mm")
+    dot(1028 + i * 36, 64, 7 + i * 5, mut)
+t(1136, 64, "Model size (log scale)", 39)
+line(148, 1152, 88, 1152, blue, 5)
+for v in [-14, 14]:
+    line(88, 1152, 106, 1152 + v, blue, 5)
+t(170, 1152, "Faster", 44, blue)
+t(890, 1152, "CPU p50 latency per request (log scale)", 46, ink, "mm")
 labels = {
-    "fast-prompt-guard": (168, 210, "lm", blue),
-    "Wolf-Defender": (1124, 140, "lm", "#abb3c1"),
-    "Horizon-small": (1124, 75, "lm", "#717B8D"),
-    "PIGuard": (1260, 367, "rm", "#cbd0d9"),
-    "Meta PG2-86M": (1260, 461, "rm", "#9ea6b5"),
-    "Sentinel v2": (1492, 295, "rm", "#abb3c1"),
+    "fast-prompt-guard": (205, 326, "lm", blue),
+    "Wolf-Defender": (1550, 384, "rm", "#abb3c1"),
+    "Horizon-small": (954, 208, "rm", "#717B8D"),
+    "PIGuard": (1226, 786, "rm", "#cbd0d9"),
+    "Meta PG2-86M": (1264, 924, "rm", "#9ea6b5"),
+    "Sentinel v2": (1526, 588, "rm", "#abb3c1"),
 }
 models, _ = load()
 results = comparison(models)
@@ -104,21 +102,21 @@ for key, name in zip(
         results[key][:, 0].mean(),
     )
 coords = {name: (X(float(ms)), Y(score)) for name, (_, ms, score) in pts.items()}
-line(*coords["fast-prompt-guard"], *coords["Horizon-small"], blue, 2.5, 17)
+line(*coords["fast-prompt-guard"], *coords["Horizon-small"], blue, 5, 26)
 for name, (size, ms, score) in pts.items():
     x, y = coords[name]
     tx, ty, anchor, fill = labels[name]
     hi = fill == blue
     c = blue if hi else mut
-    r = 13 + 13 * log(float(size.split()[-2]) / 1.5) / log(1192.1 / 1.5)
+    r = 15 + 15 * log(float(size.split()[-2]) / 1.5) / log(1192.1 / 1.5)
     if hi:
-        line(x, y, x, 254, c, 1.5)
+        line(x, y, x, 412, c, 3)
     if name == "Sentinel v2":
-        line(x, y, x, 340, mut, 1.5)
+        line(x, y, x, 680, mut, 3)
     dot(x, y, r + 3, "white")
     dot(x, y, r, c)
-    dot(x, y, r - 1.8, fill)
-    dot(x, y, 4, "white")
-    t(tx, ty, f"{name}   {score:.4f}", 20, "Bold", c if hi else ink, anchor)
-    t(tx, ty + 27, size + " · " + ms + " ms", 16, "Medium", c, anchor, True)
+    dot(x, y, r - 3, fill)
+    dot(x, y, 7, "white")
+    t(tx, ty, f"{name}  {score:.4f}", 44, c if hi else ink, anchor)
+    t(tx, ty + 51, size + " · " + ms + " ms", 39, c, anchor)
 d.save("pareto")
